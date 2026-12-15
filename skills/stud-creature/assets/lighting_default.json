@@ -1,0 +1,9 @@
+{
+ "_source": "RoosyDev's Place (placeId 70430596198674) Lighting, read 2026-12-05",
+ "Brightness": 1.5, "ClockTime": 12, "ExposureCompensation": 0,
+ "SunDirection": [0.0, 0.917, -0.399],
+ "Ambient": [1.0, 0.937, 0.945], "OutdoorAmbient": [0.49, 0.392, 0.588],
+ "ColorShift_Top": [0.843, 0.745, 0.529], "ShadowSoftness": 0.25,
+ "ColorCorrection": {"Brightness": 0.1, "Contrast": 0, "Saturation": 0.15},
+ "SkyHorizon": [0.12, 0.62, 1.0], "SkyZenith": [0.0, 0.42, 1.0], "Ground": [0.26, 0.70, 0.07]
+}

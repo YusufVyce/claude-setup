@@ -1,0 +1,2 @@
+# bash part.sh A,B : fast build + close-ups of a few treadmills -> previews/p_a.png, p_b.png, p_c.png (BLENDER = path to blender)
+B="${BLENDER:-blender}"; "$B" -b --factory-startup --python build.py -- norender only=$1 > part.log 2>&1; grep -E "Error|line [0-9]+, in|^TM" part.log; ONLY=$1 "$B" -b part.blend --python studio.py 2>&1 | grep Error; for t in a b c; do py qasheet.py previews/p_$t.png $t $1 4; done

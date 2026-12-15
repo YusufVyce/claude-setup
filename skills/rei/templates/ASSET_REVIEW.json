@@ -1,0 +1,25 @@
+{
+  "asset": "",
+  "sourceVersion": "",
+  "ownerApproved": false,
+  "referenceAuthority": [],
+  "actualReferenceViewsInspected": [],
+  "anatomyWorksheet": "",
+  "componentEvidence": [],
+  "reviewedRenders": [],
+  "reviewedMotion": [],
+  "verdicts": {
+    "identity": "NOT VERIFIED",
+    "anatomy": "NOT VERIFIED",
+    "partConstruction": "NOT VERIFIED",
+    "motion": "NOT VERIFIED",
+    "materials": "NOT VERIFIED",
+    "delivery": "NOT VERIFIED",
+    "targetEngine": "NOT VERIFIED"
+  },
+  "diagnosedDefects": [],
+  "corrections": [],
+  "remainingMismatches": [],
+  "unverifiedClaims": [],
+  "deliverables": {}
+}

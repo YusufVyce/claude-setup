@@ -1,0 +1,90 @@
+{
+  "claude-plugins-official": {
+    "source": {
+      "source": "github",
+      "repo": "anthropics/claude-plugins-official"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\claude-plugins-official",
+    "lastUpdated": "2026-12-14T21:18:25.796Z"
+  },
+  "local-desktop-app-uploads": {
+    "source": {
+      "source": "directory",
+      "path": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\local-desktop-app-uploads"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\local-desktop-app-uploads",
+    "lastUpdated": "2026-09-26T06:08:37.997Z"
+  },
+  "voltagent-subagents": {
+    "source": {
+      "source": "github",
+      "repo": "VoltAgent/awesome-claude-code-subagents"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\voltagent-subagents",
+    "lastUpdated": "2026-09-28T15:28:26.634Z"
+  },
+  "ponytail": {
+    "source": {
+      "source": "github",
+      "repo": "DietrichGebert/ponytail"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\ponytail",
+    "lastUpdated": "2026-10-29T23:29:26.398Z"
+  },
+  "rea": {
+    "source": {
+      "source": "github",
+      "repo": "morluto/rea"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\rea",
+    "lastUpdated": "2026-10-31T21:38:49.547Z"
+  },
+  "local-vfx": {
+    "source": {
+      "source": "directory",
+      "path": "C:\\Users\\yusuf\\.claude\\plugins\\local-vfx"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\local-vfx",
+    "lastUpdated": "2026-10-31T21:42:36.444Z"
+  },
+  "awesome-gamedev-agent-skills": {
+    "source": {
+      "source": "github",
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\awesome-gamedev-agent-skills",
+    "lastUpdated": "2026-11-01T23:35:56.525Z"
+  },
+  "lihfolk": {
+    "source": {
+      "source": "github",
+      "repo": "lihfolk-cy/v2-vault"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\lihfolk",
+    "lastUpdated": "2026-11-15T17:40:19.200Z"
+  },
+  "caveman": {
+    "source": {
+      "source": "github",
+      "repo": "JuliusBrussee/caveman"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\caveman",
+    "lastUpdated": "2026-11-25T01:14:30.880Z"
+  },
+  "heydamir": {
+    "source": {
+      "source": "github",
+      "repo": "heydamir/unslop"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\plugins\\marketplaces\\heydamir",
+    "lastUpdated": "2026-11-25T20:33:23.512Z"
+  },
+  "local-mods": {
+    "source": {
+      "source": "directory",
+      "path": "C:\\Users\\yusuf\\.claude\\local-mods"
+    },
+    "installLocation": "C:\\Users\\yusuf\\.claude\\local-mods",
+    "lastUpdated": "2026-12-11T21:10:21.467Z"
+  }
+}

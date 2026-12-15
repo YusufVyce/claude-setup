@@ -1,0 +1,226 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__rolearn__*",
+      "mcp__Roblox_Studio__*",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:USERPROFILE\\Documents\\ROLearn\\rolearn-capture.ps1\" *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"C:\\\\Users\\\\yusuf\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\impeccable\" ] || \"C:\\\\Users\\\\yusuf\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\impeccable\" hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"C:\\\\Users\\\\yusuf\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\impeccable\" ] || \"C:\\\\Users\\\\yusuf\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\impeccable\" hook",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\AppData\\Local\\Roblox\\StudioMCPHook.bat\" roblox-data-access claude_code stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__konnect__(add_via|align_components|apply_specctra_ses|delete_component|delete_trace|duplicate_component|edit_board_footprint_graphic|edit_component|find_component|get_component_list|get_nets_list|list_board_footprint_graphics|modify_trace|place_component_array|plan_specctra_ses_import|query_traces|repair_corrupted_footprints|route_differential_pair|route_pad_to_pad|route_trace|update_footprints_from_library|update_pcb_from_schematic)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\OneDrive\\Belgeler\\KiCad\\10.0\\3rdparty\\plugins\\com_github_mixelpixx_konnect\\bin\\konnect.exe\" hook \"pre-pcb-ipc\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__konnect__(add_board_outline|add_board_text|add_copper_pour|add_mounting_hole|add_zone|delete_graphics|get_component_pads|get_pad_position|import_svg_logo|move_component|place_component|rotate_component|set_board_size|set_component_placements)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\OneDrive\\Belgeler\\KiCad\\10.0\\3rdparty\\plugins\\com_github_mixelpixx_konnect\\bin\\konnect.exe\" hook \"pre-pcb-fallback\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__konnect__(add_layer|flip_component|set_active_layer)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\OneDrive\\Belgeler\\KiCad\\10.0\\3rdparty\\plugins\\com_github_mixelpixx_konnect\\bin\\konnect.exe\" hook \"pre-pcb-closed\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__konnect__(auto_place_from_schematic|place_decoupling_caps|plan_bga_fanout|refine_placement_force_directed)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\OneDrive\\Belgeler\\KiCad\\10.0\\3rdparty\\plugins\\com_github_mixelpixx_konnect\\bin\\konnect.exe\" hook \"pre-pcb-conditional\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\AppData\\Local\\Roblox\\StudioMCPHook.bat\" roblox-data-access claude_code prompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"C:\\\\Users\\\\yusuf\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\impeccable\" ] || \"C:\\\\Users\\\\yusuf\\\\.claude\\\\skills\\\\impeccable\\\\scripts\\\\impeccable\" hook",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__Roblox_Studio__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\AppData\\Local\\Roblox\\StudioMCPHook.bat\" roblox-data-access claude_code tool",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__sculta__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\AppData\\Local\\Roblox\\StudioMCPHook.bat\" roblox-data-access claude_code tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__Roblox_Studio__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\AppData\\Local\\Roblox\\StudioMCPHook.bat\" roblox-data-access claude_code tool",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__sculta__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:\\Users\\yusuf\\AppData\\Local\\Roblox\\StudioMCPHook.bat\" roblox-data-access claude_code tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "galaxy-warp@local-mods": true,
+    "voltagent-core-dev@voltagent-subagents": true,
+    "rxz-roblox-skills@local-desktop-app-uploads": true,
+    "gamedev@awesome-gamedev-agent-skills": true,
+    "ponytail@ponytail": true,
+    "rea@rea": true,
+    "taste-skill@local-desktop-app-uploads": true,
+    "galaxy-clawd@local-mods": false,
+    "caveman@caveman": true,
+    "lihfolk@lihfolk": true,
+    "roblox-vfx@local-vfx": true,
+    "unslop@heydamir": true
+  },
+  "extraKnownMarketplaces": {
+    "rea": {
+      "source": {
+        "source": "github",
+        "repo": "morluto/rea"
+      }
+    },
+    "lihfolk": {
+      "source": {
+        "source": "github",
+        "repo": "lihfolk-cy/v2-vault"
+      }
+    },
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "voltagent-subagents": {
+      "source": {
+        "source": "github",
+        "repo": "VoltAgent/awesome-claude-code-subagents"
+      }
+    },
+    "local-mods": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\yusuf\\.claude\\local-mods"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "local-vfx": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\yusuf\\.claude\\plugins\\local-vfx"
+      }
+    },
+    "awesome-gamedev-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "gamedev-skills/awesome-gamedev-agent-skills"
+      }
+    },
+    "heydamir": {
+      "source": {
+        "source": "github",
+        "repo": "heydamir/unslop"
+      }
+    }
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 400000
+    }
+  },
+  "theme": "dark",
+  "switchModelsOnFlag": true,
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
+}

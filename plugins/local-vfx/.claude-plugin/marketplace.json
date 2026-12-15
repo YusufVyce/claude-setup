@@ -1,0 +1,7 @@
+{
+  "name": "local-vfx",
+  "owner": { "name": "local" },
+  "plugins": [
+    { "name": "roblox-vfx", "description": "Roblox VFX and animation skill.", "source": "./roblox-vfx", "category": "development" }
+  ]
+}

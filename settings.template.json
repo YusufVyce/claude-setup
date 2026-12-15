@@ -1,0 +1,130 @@
+﻿{
+    "permissions":  {
+                        "allow":  [
+                                      "mcp__rolearn__*",
+                                      "mcp__Roblox_Studio__*"
+                                  ]
+                    },
+    "hooks":  {
+                  "SessionStart":  [
+                                       {
+                                           "hooks":  [
+                                                         {
+                                                             "command":  "[ ! -f \"__HOME__/.claude/skills/impeccable/scripts/impeccable\" ] || \"__HOME__/.claude/skills/impeccable/scripts/impeccable\" hook",
+                                                             "timeout":  5,
+                                                             "type":  "command",
+                                                             "statusMessage":  "Preparing build session"
+                                                         }
+                                                     ]
+                                       }
+                                   ],
+                  "Stop":  [
+                               {
+                                   "hooks":  [
+                                                 {
+                                                     "command":  "[ ! -f \"__HOME__/.claude/skills/impeccable/scripts/impeccable\" ] || \"__HOME__/.claude/skills/impeccable/scripts/impeccable\" hook",
+                                                     "timeout":  30,
+                                                     "type":  "command",
+                                                     "statusMessage":  "Design deep pass"
+                                                 }
+                                             ]
+                               }
+                           ],
+                  "PostToolUse":  [
+                                      {
+                                          "hooks":  [
+                                                        {
+                                                            "command":  "[ ! -f \"__HOME__/.claude/skills/impeccable/scripts/impeccable\" ] || \"__HOME__/.claude/skills/impeccable/scripts/impeccable\" hook",
+                                                            "timeout":  5,
+                                                            "type":  "command",
+                                                            "statusMessage":  "Checking UI changes"
+                                                        }
+                                                    ],
+                                          "matcher":  "Edit|Write"
+                                      }
+                                  ]
+              },
+    "enabledPlugins":  {
+                           "galaxy-warp@local-mods":  true,
+                           "voltagent-core-dev@voltagent-subagents":  true,
+                           "rxz-roblox-skills@local-desktop-app-uploads":  true,
+                           "gamedev@awesome-gamedev-agent-skills":  true,
+                           "ponytail@ponytail":  true,
+                           "rea@rea":  true,
+                           "taste-skill@local-desktop-app-uploads":  true,
+                           "galaxy-clawd@local-mods":  false,
+                           "caveman@caveman":  true,
+                           "lihfolk@lihfolk":  true,
+                           "roblox-vfx@local-vfx":  true,
+                           "unslop@heydamir":  true
+                       },
+    "extraKnownMarketplaces":  {
+                                   "rea":  {
+                                               "source":  {
+                                                              "source":  "github",
+                                                              "repo":  "morluto/rea"
+                                                          }
+                                           },
+                                   "lihfolk":  {
+                                                   "source":  {
+                                                                  "source":  "github",
+                                                                  "repo":  "lihfolk-cy/v2-vault"
+                                                              }
+                                               },
+                                   "caveman":  {
+                                                   "source":  {
+                                                                  "source":  "github",
+                                                                  "repo":  "JuliusBrussee/caveman"
+                                                              }
+                                               },
+                                   "voltagent-subagents":  {
+                                                               "source":  {
+                                                                              "source":  "github",
+                                                                              "repo":  "VoltAgent/awesome-claude-code-subagents"
+                                                                          }
+                                                           },
+                                   "local-mods":  {
+                                                      "source":  {
+                                                                     "path":  "__HOME__/.claude/local-mods",
+                                                                     "source":  "directory"
+                                                                 }
+                                                  },
+                                   "ponytail":  {
+                                                    "source":  {
+                                                                   "source":  "github",
+                                                                   "repo":  "DietrichGebert/ponytail"
+                                                               }
+                                                },
+                                   "local-vfx":  {
+                                                     "source":  {
+                                                                    "path":  "__HOME__/.claude/plugins/local-vfx",
+                                                                    "source":  "directory"
+                                                                }
+                                                 },
+                                   "awesome-gamedev-agent-skills":  {
+                                                                        "source":  {
+                                                                                       "source":  "github",
+                                                                                       "repo":  "gamedev-skills/awesome-gamedev-agent-skills"
+                                                                                   }
+                                                                    },
+                                   "heydamir":  {
+                                                    "source":  {
+                                                                   "source":  "github",
+                                                                   "repo":  "heydamir/unslop"
+                                                               }
+                                                },
+                                   "local-desktop-app-uploads":  {
+                                                                     "source":  {
+                                                                                    "path":  "__HOME__/.claude/plugins/marketplaces/local-desktop-app-uploads",
+                                                                                    "source":  "directory"
+                                                                                }
+                                                                 }
+                               },
+    "modelSettings":  {
+                          "claude-opus-5-5":  {
+                                                  "autoCompactWindow":  400000
+                                              }
+                      },
+    "theme":  "dark",
+    "switchModelsOnFlag":  true
+}

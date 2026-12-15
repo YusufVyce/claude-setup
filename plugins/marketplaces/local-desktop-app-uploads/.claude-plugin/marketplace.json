@@ -1,0 +1,25 @@
+{
+  "plugins": [
+    {
+      "name": "ponytail",
+      "version": "4.10.0",
+      "source": "./ponytail"
+    },
+    {
+      "name": "taste-skill",
+      "version": "1.0.0",
+      "source": "./taste-skill"
+    },
+    {
+      "name": "rxz-roblox-skills",
+      "version": "1.0.0",
+      "source": "./rxz-roblox-skills"
+    }
+  ],
+  "name": "local-desktop-app-uploads",
+  "version": "1.0.0",
+  "description": "Locally uploaded plugins via Claude Desktop app",
+  "owner": {
+    "name": "Local User"
+  }
+}

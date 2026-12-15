@@ -1,0 +1,6 @@
+{
+  "name": "roblox-vfx",
+  "version": "1.0.0",
+  "description": "Roblox VFX and animation skill (adnvli/vfxskill), packaged as a local plugin.",
+  "skills": "./skills"
+}

@@ -1,0 +1,255 @@
+import type { Register, ThemeSetArgs } from 'claude-code'
+
+import { makeColors } from './make-colors.js'
+
+const { theme, problems } = makeColors({
+  label: 'Galaxy',
+  only: 'dark',
+  roles: { accent: '#ff7a5c', danger: '#e5484d', success: '#4cc38a', warning: '#f5a524', pro: '#9b8cff' },
+  dark: {
+    gray: {
+      anchors: {
+        'surface-0': '#0a0716',
+        'surface-1': '#120e24',
+        'surface-2': '#181330',
+        'surface-3': '#1a1534',
+        'text-primary': '#ece8ff',
+        'text-secondary': '#c4bde6',
+        'text-muted': '#a69fcf',
+      },
+    },
+  },
+})
+
+// The app draws only still grounds here (a Backdrop scene stays blank), so both
+// looks are vector grounds: a spiral galaxy, and Claw'd built of pixel blocks over it.
+// Opaque colors only. Coordinates are in a 1600x900 space, scaled into the 256x144 viewBox.
+const CX = 800
+const CY = 450
+const FLAT = 0.58
+const TILT = (-22 * Math.PI) / 180
+const SCALE = 1.5
+const STEP = 10
+const K = 256 / 1600
+const BG: Rgb = [7, 5, 26]
+
+type Rgb = [number, number, number]
+type Path = { d: string; color: string }
+
+let seed = 11
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5
+const n = (v: number) => String(Math.round(v * K * 100) / 100)
+
+const rgb = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as Rgb
+const hex = (c: Rgb) => `#${c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`
+const lerp = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+
+const sq = (x: number, y: number, s: number) => `M${n(x)} ${n(y)}h${n(s)}v${n(s)}h${n(-s)}Z`
+
+const ell = (cx: number, cy: number, rx: number, ry: number) => {
+  const dx = rx * Math.cos(TILT)
+  const dy = rx * Math.sin(TILT)
+  const deg = Math.round((TILT * 180) / Math.PI)
+
+  return `M${n(cx - dx)} ${n(cy - dy)}A${n(rx)} ${n(ry)} ${deg} 1 0 ${n(cx + dx)} ${n(cy + dy)}A${n(rx)} ${n(ry)} ${deg} 1 0 ${n(cx - dx)} ${n(cy - dy)}Z`
+}
+
+const tilt = (lx: number, ly: number) => ({
+  x: CX + lx * Math.cos(TILT) - ly * FLAT * Math.sin(TILT),
+  y: CY + lx * Math.sin(TILT) + ly * FLAT * Math.cos(TILT),
+})
+
+// warm bulge, white middle, blue and violet outskirts, a little pink
+const PALETTE = ['#fff3d9', '#ffd9a0', '#ffffff', '#e4ecff', '#a9c1ff', '#8aa5ff', '#b9a6ff', '#ff9ec7']
+const LEVELS = [1, 0.62, 0.36]
+const SIZES = [2.8, 2.2, 1.6]
+
+const pickColor = (r: number, inArm: boolean) => {
+  const u = rnd()
+
+  if (r < 110) {
+    return u < 0.55 ? 0 : u < 0.8 ? 1 : 2
+  }
+
+  if (r < 260) {
+    return u < 0.3 ? 2 : u < 0.55 ? 3 : u < 0.8 ? 4 : inArm && u > 0.96 ? 7 : 5
+  }
+
+  return u < 0.15 ? 3 : u < 0.5 ? 4 : u < 0.8 ? 5 : u < 0.96 ? 6 : 7
+}
+
+const chunks = (strs: string[], color: string): Path[] => {
+  const out: Path[] = []
+  let cur = ''
+
+  for (const d of strs) {
+    if (cur.length + d.length > 14000) {
+      out.push({ d: cur, color })
+      cur = ''
+    }
+    cur += d
+  }
+
+  if (cur !== '') {
+    out.push({ d: cur, color })
+  }
+
+  return out
+}
+
+// dim: 1 is the galaxy at rest, lower fades it while Claw'd is drawn
+const galaxyPaths = (dim: number): Path[] => {
+  const paths: Path[] = [{ d: 'M0 0H256V144H0Z', color: hex(lerp(BG, [0, 0, 0], 0.2)) }]
+  const glow = (c: Rgb) => lerp(BG, c, dim)
+
+  // smooth halo and bulge: nested ellipses, colors climbing from ground to warm core
+  const RINGS = 24
+  for (let i = 0; i < RINGS; i++) {
+    const t = (i + 1) / RINGS
+    const rho = 560 * Math.pow(1 - i / RINGS, 1.7) + 12
+    const c = t < 0.55 ? lerp(BG, [34, 26, 92], (t / 0.55) ** 1.3) : lerp([34, 26, 92], [255, 226, 184], ((t - 0.55) / 0.45) ** 1.7)
+    paths.push({ d: ell(CX, CY, rho, rho * FLAT), color: hex(glow(c)) })
+  }
+
+  const buckets = PALETTE.flatMap(() => LEVELS.map(() => [] as string[]))
+  const add = (lx: number, ly: number, r: number, inArm: boolean) => {
+    const ci = pickColor(r, inArm)
+    const u = rnd()
+    const li = u < 0.14 ? 0 : u < 0.45 ? 1 : 2
+    const p = tilt(lx, ly)
+    buckets[ci * LEVELS.length + li]!.push(sq(p.x, p.y, SIZES[li]!))
+  }
+
+  // two logarithmic arms
+  for (let i = 0; i < 4200; i++) {
+    const r = Math.min(30 - Math.log(rnd()) * 150, 540)
+    const a = 2.5 * Math.log(r / 24) + (i % 2) * Math.PI + gauss() * (0.42 - r / 2400)
+    add(r * Math.cos(a), r * Math.sin(a), r, true)
+  }
+  // diffuse disc and bulge
+  for (let i = 0; i < 1800; i++) {
+    const r = Math.min(-Math.log(rnd()) * 130, 560)
+    const a = rnd() * Math.PI * 2
+    add(r * Math.cos(a), r * Math.sin(a), r, false)
+  }
+  for (let i = 0; i < 700; i++) {
+    add(gauss() * 70, gauss() * 70, 40, false)
+  }
+
+  PALETTE.forEach((base, ci) => {
+    LEVELS.forEach((level, li) => {
+      const color = hex(lerp(BG, rgb(base), level * dim))
+      paths.push(...chunks(buckets[ci * LEVELS.length + li]!, color))
+    })
+  })
+
+  // far field, outside the disc
+  const far = Array.from({ length: 260 }, () => sq(rnd() * 1600, rnd() * 900, 1.2 + rnd() * 1.6))
+  paths.push(...chunks(far, hex(lerp(BG, [220, 226, 255], 0.7 * dim))))
+
+  // a few big bright stars
+  const big = Array.from({ length: 22 }, () => sq(rnd() * 1600, rnd() * 900, 3.4))
+  paths.push(...chunks(big, hex(lerp(BG, [255, 255, 255], dim))))
+
+  return paths
+}
+
+// Claw'd in 400x400 pixel-art space: body, arms, four legs; the eyes are dark blocks
+const RECTS = [
+  [72, 90, 331, 275],
+  [12, 152, 72, 215],
+  [331, 152, 389, 215],
+  [72, 275, 107, 343],
+  [137, 275, 168, 343],
+  [232, 275, 262, 343],
+  [293, 275, 331, 343],
+]
+const EYES = [
+  [105, 117, 143, 155],
+  [259, 117, 297, 155],
+]
+const CORAL = ['#f45e47', '#ee5540', '#f76a52']
+
+const clawPaths = (): Path[] => {
+  const blocks = CORAL.map(() => [] as string[])
+  const eyes: string[] = []
+  const side = STEP * SCALE
+
+  for (let y = 90; y < 343; y += STEP) {
+    for (let x = 12; x < 389; x += STEP) {
+      const mx = x + STEP / 2
+      const my = y + STEP / 2
+      const inBody = RECTS.some(r => mx > r[0]! && mx < r[2]! && my > r[1]! && my < r[3]!)
+      const inEye = EYES.some(r => mx > r[0]! && mx < r[2]! && my > r[1]! && my < r[3]!)
+      const px = CX + (x - 200) * SCALE
+      const py = CY + (y - 216) * SCALE
+
+      if (inEye) {
+        eyes.push(sq(px, py, side))
+      } else if (inBody) {
+        blocks[Math.floor(rnd() * CORAL.length)]!.push(sq(px, py, side - 1.5))
+      }
+    }
+  }
+
+  return [
+    ...galaxyPaths(0.3),
+    ...CORAL.flatMap((c, i) => chunks(blocks[i]!, c)),
+    ...chunks(eyes, '#100b1c'),
+  ]
+}
+
+const look = (paths: Path[]): ThemeSetArgs => ({
+  colors: theme,
+  backdrop: { vector: { viewBox: [256, 144], paths } },
+})
+
+const LOOKS = { galaxy: look(galaxyPaths(1)), claw: look(clawPaths()) }
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
+
+    if (unpainted !== undefined) {
+      $.ui.toast(unpainted)
+    }
+
+    try {
+      const set = await $.theme.set(LOOKS.galaxy)
+
+      if (!set.isDrawn) {
+        $.ui.toast(`galaxy: not drawn: ${set.reason}`)
+      }
+    } catch (error) {
+      $.ui.toast(`galaxy: ${String(error)}`)
+    }
+
+    return next(e)
+  })
+
+  on('prompt.submit', async ($, e, next) => {
+    try {
+      await $.theme.set(LOOKS.claw)
+    } catch (error) {
+      $.ui.toast(`galaxy: ${String(error)}`)
+    }
+
+    return next(e)
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    try {
+      await $.theme.set(LOOKS.galaxy)
+    } catch (error) {
+      $.ui.toast(`galaxy: ${String(error)}`)
+    }
+
+    return next(e)
+  })
+}

@@ -1,0 +1,8 @@
+{
+  "name": "local-mods",
+  "owner": { "name": "local" },
+  "plugins": [
+    { "name": "galaxy-clawd", "source": "./galaxy-clawd", "description": "Turning spiral galaxy backdrop; its stars fly into Claw'd while Claude works" },
+    { "name": "galaxy-warp", "source": "./galaxy-warp", "description": "Big spiral galaxy backdrop; core pulses while Claude works" }
+  ]
+}

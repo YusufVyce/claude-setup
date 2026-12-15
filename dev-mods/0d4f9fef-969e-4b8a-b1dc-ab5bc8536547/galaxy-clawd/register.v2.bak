@@ -1,0 +1,199 @@
+import type { Register, ThemeSetArgs } from 'claude-code'
+
+import { makeColors } from './make-colors.js'
+
+const { theme, problems } = makeColors({
+  label: 'Galaxy',
+  only: 'dark',
+  roles: { accent: '#ff7a5c', danger: '#e5484d', success: '#4cc38a', warning: '#f5a524', pro: '#9b8cff' },
+  dark: {
+    gray: {
+      anchors: {
+        'surface-0': '#0a0716',
+        'surface-1': '#120e24',
+        'surface-2': '#181330',
+        'surface-3': '#1a1534',
+        'text-primary': '#ece8ff',
+        'text-secondary': '#c4bde6',
+        'text-muted': '#a69fcf',
+      },
+    },
+  },
+})
+
+// The app draws only still grounds here (a Backdrop scene stays blank), so both
+// looks are vector grounds: a spiral galaxy, and Claw'd made of star dots.
+const W = 1600
+const H = 900
+const CX = 800
+const CY = 450
+const FLAT = 0.6
+const SCALE = 1.5
+const STEP = 14
+
+let seed = 7
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5
+// a vector ground's viewBox sides max out at 256, so draw in 1600x900 and scale down
+const K = 256 / 1600
+const r1 = (v: number) => Math.round(v * K * 100) / 100
+
+const dot = (x: number, y: number, rx: number, ry = rx) =>
+  `M${r1(x - rx)} ${r1(y)}a${r1(rx)} ${r1(ry)} 0 1 0 ${r1(2 * rx)} 0a${r1(rx)} ${r1(ry)} 0 1 0 ${r1(-2 * rx)} 0Z`
+
+const STAR_COLORS = ['#ffffff', '#cfe0ff', '#ffe9b8', '#b9b6ff', '#ffc7e0']
+
+type Path = { d: string; color: string }
+
+// Only opaque #rrggbb: blend an #rrggbbaa color over the dark ground.
+const over = (hex: string) => {
+  if (hex.length !== 9) {
+    return hex
+  }
+  const a = parseInt(hex.slice(7, 9), 16) / 255
+  const base = [7, 5, 26]
+  const out = [1, 3, 5].map((i, k) => Math.round(parseInt(hex.slice(i, i + 2), 16) * a + base[k]! * (1 - a)))
+
+  return `#${out.map(v => v.toString(16).padStart(2, '0')).join('')}`
+}
+
+const spiral = (rMin: number, rSpan: number, spread: number) => {
+  const r = rMin + Math.pow(rnd(), 1.5) * rSpan
+  const a = r / 75 + (rnd() < 0.5 ? 0 : Math.PI) + gauss() * spread * (1.2 - r / 600)
+  return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) * FLAT }
+}
+
+const bgPath: Path = { d: `M0 0H256V144H0Z`, color: '#07051a' }
+
+const farStars: Path = {
+  color: '#ffffffaa',
+  d: Array.from({ length: 110 }, () => dot(rnd() * W, rnd() * H, 0.6 + rnd() * 0.9)).join(''),
+}
+
+const galaxyPaths = (): Path[] => {
+  const paths: Path[] = [bgPath]
+
+  // soft glow along the arms
+  for (let i = 0; i < 14; i++) {
+    const p = spiral(60, 400, 0.35)
+    const rr = 60 + rnd() * 70
+    paths.push({ d: dot(p.x, p.y, rr, rr * FLAT), color: i % 2 ? '#6a8bff1c' : '#b86bff1a' })
+  }
+  // bright core, rings from wide and faint to small and hot
+  const core: [number, string][] = [[190, '#ff7a5c10'], [140, '#ffa86b1a'], [95, '#ffc98a30'], [55, '#fff1d066'], [26, '#ffffffc0']]
+  for (const [rr, color] of core) {
+    paths.push({ d: dot(CX, CY, rr, rr * FLAT), color })
+  }
+  paths.push(farStars)
+
+  // stars of the disc, one path per color
+  const byColor = STAR_COLORS.map(() => [] as string[])
+  for (let i = 0; i < 520; i++) {
+    const p = i < 70 ? { x: CX + gauss() * 70, y: CY + gauss() * 45 } : spiral(15, 470, 0.7)
+    byColor[i % STAR_COLORS.length]!.push(dot(p.x, p.y, 0.8 + rnd() * 1.6))
+  }
+  STAR_COLORS.forEach((color, i) => paths.push({ d: byColor[i]!.join(''), color }))
+
+  return paths
+}
+
+// Claw'd in 400x400 pixel-art space: body, arms, four legs; the eyes stay empty
+const RECTS = [
+  [72, 90, 331, 275],
+  [12, 152, 72, 215],
+  [331, 152, 389, 215],
+  [72, 275, 107, 343],
+  [137, 275, 168, 343],
+  [232, 275, 262, 343],
+  [293, 275, 331, 343],
+]
+const EYES = [
+  [105, 117, 143, 155],
+  [259, 117, 297, 155],
+]
+
+const clawPaths = (): Path[] => {
+  const dots: string[] = []
+  const eyeDots: string[] = []
+
+  for (let y = 90 + STEP / 2; y < 343; y += STEP) {
+    for (let x = 12 + STEP / 2; x < 389; x += STEP) {
+      const inBody = RECTS.some(r => x > r[0]! && x < r[2]! && y > r[1]! && y < r[3]!)
+      const inEye = EYES.some(r => x > r[0]! && x < r[2]! && y > r[1]! && y < r[3]!)
+      const px = CX + (x - 200) * SCALE
+      const py = CY + (y - 216) * SCALE
+
+      if (inBody && !inEye) {
+        dots.push(dot(px, py, (STEP * SCALE) / 2 - 1))
+      } else if (inBody) {
+        eyeDots.push(dot(px, py, (STEP * SCALE) / 2 - 1))
+      }
+    }
+  }
+
+  const half = Math.ceil(dots.length / 2)
+
+  return [
+    bgPath,
+    { d: dot(CX, CY, 330, 330 * FLAT), color: '#ff7a5c14' },
+    { d: dot(CX, CY, 230, 230 * FLAT), color: '#ff7a5c1c' },
+    farStars,
+    { d: dots.slice(0, half).join(''), color: '#f45e47' },
+    { d: dots.slice(half).join(''), color: '#f45e47' },
+    { d: eyeDots.join(''), color: '#0b0814' },
+  ]
+}
+
+const look = (paths: Path[]): ThemeSetArgs => ({
+  colors: theme,
+  backdrop: { vector: { viewBox: [256, 144], paths: paths.map(p => ({ d: p.d, color: over(p.color) })) } },
+})
+
+const LOOKS = { galaxy: look(galaxyPaths()), claw: look(clawPaths()) }
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
+
+    if (unpainted !== undefined) {
+      $.ui.toast(unpainted)
+    }
+
+    try {
+      const set = await $.theme.set(LOOKS.galaxy)
+
+      if (!set.isDrawn) {
+        $.ui.toast(`galaxy: not drawn: ${set.reason}`)
+      }
+    } catch (error) {
+      $.ui.toast(`galaxy: ${String(error)}`)
+    }
+
+    return next(e)
+  })
+
+  on('prompt.submit', async ($, e, next) => {
+    try {
+      await $.theme.set(LOOKS.claw)
+    } catch (error) {
+      $.ui.toast(`galaxy: ${String(error)}`)
+    }
+
+    return next(e)
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    try {
+      await $.theme.set(LOOKS.galaxy)
+    } catch (error) {
+      $.ui.toast(`galaxy: ${String(error)}`)
+    }
+
+    return next(e)
+  })
+}
